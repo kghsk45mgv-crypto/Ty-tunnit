@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17251f"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Työtunnit">
+<link rel="manifest" href="manifest.json">
+<title>Työtunnit</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f3;--card:#fff;--ink:#17251f;--muted:#66736c;--line:#e1e7e2;--accent:#245c43;--soft:#eaf1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{background:#17251f;color:white;padding:22px 18px 18px;padding-top:calc(18px + env(safe-area-inset-top))}
+header h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#c5d2ca;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;margin:0 0 14px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);padding:10px 13px;border-radius:12px;font-weight:650}
+nav button.active{background:var(--accent);border-color:var(--accent);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #17251f08}
+h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:0 0 5px}
+input,select{width:100%;border:1px solid #d5ded7;border-radius:10px;padding:12px;font:inherit;background:white;color:var(--ink);min-height:45px}
+.field{margin-bottom:12px}.types{display:flex;gap:8px}.types label{flex:1;margin:0}.types input{position:absolute;opacity:0;width:1px}.types span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:white}.types input:checked+span{border-color:var(--accent);background:var(--soft);font-weight:750}
+.primary,.secondary,.danger{border:0;border-radius:11px;padding:13px 15px;font-weight:750;font-size:15px;cursor:pointer}.primary{background:var(--accent);color:white;width:100%}.secondary{background:var(--soft);color:var(--accent)}.danger{background:#fff0ee;color:#a52c20}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--soft);padding:12px;border-radius:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:21px;display:block;margin-top:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.entry strong{display:block}.entry small{color:var(--muted)}.entry-actions{display:flex;gap:6px;margin-top:8px}.entry-actions button{padding:7px 10px;font-size:13px}
+.hidden{display:none!important}.muted{color:var(--muted)}.notice{font-size:12px;color:var(--muted);line-height:1.45}.money{font-weight:750}.reportline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:10px}
+@media(max-width:420px){.grid{gap:8px}.stats strong{font-size:18px}}
+</style></head>
+<body>
+<header><h1>Työtunnit</h1><p>Kirjaa työpäivät, työmaat ja tuntien euroarvo.</p></header>
+<main>
+<nav>
+<button class="active" data-tab="add">Kirjaa tunnit</button><button data-tab="entries">Kirjaukset</button><button data-tab="report">Yhteenveto</button><button data-tab="settings">Asetukset</button>
+</nav>
+<section id="tab-add">
+<div class="card"><h2 id="formTitle">Uusi työpäivä</h2><form id="workForm">
+<input type="hidden" id="editId">
+<div class="field"><label for="date">Päivämäärä</label><input id="date" type="date" required></div>
+<div class="field"><label for="site">Työmaa / paikka</label><input id="site" list="sites" placeholder="Esim. Koulutie, Mynämäki" required><datalist id="sites"></datalist></div>
+<div class="field"><label>Työn tyyppi</label><div class="types">
+<label><input type="radio" name="kind" value="Miestyö" checked><span>👷 Miestyö</span></label>
+<label><input type="radio" name="kind" value="Konetyö"><span>🚜 Konetyö</span></label></div></div>
+<div class="grid">
+<div class="field"><label for="start">Aloitusaika</label><input id="start" type="time" value="07:00" required></div>
+<div class="field"><label for="end">Lopetusaika</label><input id="end" type="time" value="15:00" required></div></div>
+<div class="field"><label for="break">Palkaton tauko (min), jos on</label><input id="break" type="number" min="0" step="5" value="0"></div>
+<button class="primary" type="submit">Tallenna työpäivä</button>
+<button class="secondary hidden" id="cancelEdit" type="button" style="width:100%;margin-top:8px">Peruuta muokkaus</button>
+</form></div>
+<div class="card"><h2>Tämän päivän kirjaukset</h2><div id="todayList" class="muted">Ei vielä kirjauksia.</div></div>
+</section>
+<section id="tab-entries" class="hidden"><div class="card"><h2>Kaikki kirjaukset</h2><div id="allList"></div></div></section>
+<section id="tab-report" class="hidden">
+<div class="card"><h2>Tuntiyhteenveto</h2>
+<div class="field"><label for="monthPick">Kuukausiraportti</label><div class="row"><input id="monthPick" type="month" style="flex:1"><button class="secondary" id="setMonth" type="button">Valitse kuukausi</button></div></div>
+<div class="grid">
+<div class="field"><label for="from">Alkaen</label><input id="from" type="date"></div><div class="field"><label for="to">Päättyen</label><input id="to" type="date"></div></div>
+<div class="field"><label for="filterSite">Työmaa (valinnainen)</label><select id="filterSite"><option value="">Kaikki työmaat</option></select></div>
+<div class="stats"><div class="stat"><small>Miestyö</small><strong id="rMen">0 h</strong></div><div class="stat"><small>Konetyö</small><strong id="rMachine">0 h</strong></div><div class="stat"><small>Yhteensä</small><strong id="rTotal">0 h</strong></div></div>
+<div class="reportline"><span>Euromääräinen arvo</span><span class="money" id="rMoney">0,00 €</span></div>
+<h2 style="margin-top:18px">Työmaittain</h2><div id="siteSummary"></div>
+<button class="primary" id="export" style="margin-top:14px">Vie Exceliin (CSV)</button>
+<button class="secondary" id="shareReport" type="button" style="width:100%;margin-top:8px">Jaa raportti kirjanpitoon</button>
+<p class="notice">CSV-tiedosto avautuu Excelissä. Mukana ovat valitun ajanjakson kirjaukset ja tuntien euroarvot.</p>
+</div></section>
+<section id="tab-settings" class="hidden">
+<div class="card"><h2>Tuntihinnat</h2><p class="notice">Aseta omat tuntihinnat. Euromääräinen laskenta käyttää näitä hintoja työn tyypin mukaan.</p>
+<div class="grid"><div class="field"><label for="rateMen">Miestyö €/h</label><input id="rateMen" type="number" min="0" step="0.01" placeholder="0,00"></div><div class="field"><label for="rateMachine">Konetyö €/h</label><input id="rateMachine" type="number" min="0" step="0.01" placeholder="0,00"></div></div>
+<button class="primary" id="saveSettings">Tallenna hinnat</button></div>
+<div class="card"><h2>Tietojen varmuuskopio</h2><p class="notice">Kirjaukset tallentuvat tämän puhelimen selaimeen. Vie varmuuskopio säännöllisesti, jotta saat tiedot talteen myös puhelimen vaihtuessa.</p><button class="secondary" id="backup">Lataa varmuuskopio</button><label style="margin-top:14px" for="restore">Palauta varmuuskopio</label><input id="restore" type="file" accept=".json,application/json"></div>
+<div class="card"><h2>Sovelluksen käyttö iPhonessa</h2><p class="notice">Avaa sovelluksen verkkosivu Safarissa, paina Jaa ja valitse “Lisää Koti-valikkoon”. Tämän paketin voi julkaista omalla verkkopalvelimella tai avata kehitystä varten paikallisesti. Offline-käyttö toimii, kun sovellus on asennettu ja avattu verkossa vähintään kerran.</p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toLocaleDateString('sv-SE');
+$('date').value=today;$('from').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toLocaleDateString('sv-SE');$('to').value=today;$('monthPick').value=today.slice(0,7);
+let records=JSON.parse(localStorage.getItem('workRecords')||'[]');
+let settings=JSON.parse(localStorage.getItem('workSettings')||'{"men":0,"machine":0}');
+$('rateMen').value=settings.men||'';$('rateMachine').value=settings.machine||'';
+const save=()=>localStorage.setItem('workRecords',JSON.stringify(records));
+const money=n=>n.toLocaleString('fi-FI',{style:'currency',currency:'EUR'});
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('fi-FI',{maximumFractionDigits:2})+' h';
+function hours(r){let [sh,sm]=r.start.split(':').map(Number),[eh,em]=r.end.split(':').map(Number);let mins=eh*60+em-(sh*60+sm);if(mins<0)mins+=1440;return Math.max(0,mins-(+r.break||0))/60}
+function rate(r){return r.kind==='Miestyö'?+settings.men||0:+settings.machine||0}
+function render(){
+ const sites=[...new Set(records.map(r=>r.site).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fi'));
+ $('sites').innerHTML=sites.map(s=>`<option value="${esc(s)}">`).join('');
+ $('filterSite').innerHTML='<option value="">Kaikki työmaat</option>'+sites.map(s=>`<option>${esc(s)}</option>`).join('');
+ const todayRows=records.filter(r=>r.date===today).sort((a,b)=>b.start.localeCompare(a.start));
+ $('todayList').innerHTML=todayRows.length?todayRows.map(card).join(''):'Ei vielä kirjauksia.';
+ $('allList').innerHTML=records.length?[...records].sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start)).map(card).join(''):'Ei kirjauksia vielä.';
+ report();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function card(r){return `<div class="entry"><div class="row"><strong>${esc(r.site)}</strong><span class="money">${fmt(hours(r))}</span></div><small>${r.date} · ${r.kind} · ${r.start}–${r.end}${+r.break?` · tauko ${r.break} min`:''}</small><div class="row"><small>${money(hours(r)*rate(r))}</small></div><div class="entry-actions"><button class="secondary" onclick="editRecord('${r.id}')">Muokkaa</button><button class="danger" onclick="deleteRecord('${r.id}')">Poista</button></div></div>`}
+$('workForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const r={id:id||String(Date.now()),date:$('date').value,site:$('site').value.trim(),kind:document.querySelector('input[name=kind]:checked').value,start:$('start').value,end:$('end').value,break:Math.max(0,+$('break').value||0)};if(hours(r)<=0){alert('Tarkista työajat ja tauko. Työajan täytyy olla taukoa pidempi.');return}if(id)records=records.map(x=>x.id===id?r:x);else records.push(r);save();resetForm();render()});
+function resetForm(){$('editId').value='';$('formTitle').textContent='Uusi työpäivä';$('cancelEdit').classList.add('hidden');$('workForm').reset();$('date').value=today;$('start').value='07:00';$('end').value='15:00';$('break').value='0';document.querySelector('input[value="Miestyö"]').checked=true}
+window.editRecord=id=>{let r=records.find(x=>x.id===id);if(!r)return;$('editId').value=id;$('date').value=r.date;$('site').value=r.site;$('start').value=r.start;$('end').value=r.end;$('break').value=r.break;document.querySelector(`input[name=kind][value="${r.kind}"]`).checked=true;$('formTitle').textContent='Muokkaa kirjausta';$('cancelEdit').classList.remove('hidden');document.querySelector('[data-tab=add]').click();window.scrollTo(0,0)};
+window.deleteRecord=id=>{if(confirm('Poistetaanko tämä kirjaus?')){records=records.filter(x=>x.id!==id);save();render()}};
+$('cancelEdit').onclick=resetForm;
+function filtered(){return records.filter(r=>(!$('from').value||r.date>=$('from').value)&&(!$('to').value||r.date<=$('to').value)&&(!$('filterSite').value||r.site===$('filterSite').value))}
+function report(){let rows=filtered(),men=rows.filter(r=>r.kind==='Miestyö').reduce((s,r)=>s+hours(r),0),mach=rows.filter(r=>r.kind==='Konetyö').reduce((s,r)=>s+hours(r),0),total=men+mach,val=rows.reduce((s,r)=>s+hours(r)*rate(r),0);$('rMen').textContent=fmt(men);$('rMachine').textContent=fmt(mach);$('rTotal').textContent=fmt(total);$('rMoney').textContent=money(val);
+let groups={};rows.forEach(r=>{let g=groups[r.site]||(groups[r.site]={men:0,machine:0,value:0});g[r.kind==='Miestyö'?'men':'machine']+=hours(r);g.value+=hours(r)*rate(r)});
+$('siteSummary').innerHTML=Object.keys(groups).length?Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'fi')).map(([s,g])=>`<div class="reportline"><span><b>${esc(s)}</b><br><small class="muted">Miestyö ${fmt(g.men)} · Konetyö ${fmt(g.machine)}</small></span><span style="text-align:right"><b>${fmt(g.men+g.machine)}</b><br><small>${money(g.value)}</small></span></div>`).join(''):'<p class="muted">Ei kirjauksia valitulla ajanjaksolla.</p>'}
+['from','to','filterSite'].forEach(id=>$(id).addEventListener('change',report));
+$('setMonth').onclick=()=>{let m=$('monthPick').value;if(!m)return;$('from').value=m+'-01';let [yy,mm]=m.split('-').map(Number);$('to').value=new Date(yy,mm,0).toLocaleDateString('sv-SE');$('filterSite').value='';report()};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['add','entries','report','settings'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='report')report()});
+$('saveSettings').onclick=()=>{settings={men:Math.max(0,+$('rateMen').value||0),machine:Math.max(0,+$('rateMachine').value||0)};localStorage.setItem('workSettings',JSON.stringify(settings));render();alert('Tuntihinnat tallennettu.')};
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function makeReportFile(){let rows=filtered();let men=rows.filter(r=>r.kind==='Miestyö').reduce((s,r)=>s+hours(r),0),mach=rows.filter(r=>r.kind==='Konetyö').reduce((s,r)=>s+hours(r),0);let data=[['TYÖTUNTIRAPORTTI'],['Ajanjakso',$('from').value||'Alusta',$('to').value||'Tähän päivään'],[],['YHTEENVETO'],['Miestyö tunnit',men.toFixed(2)],['Konetyö tunnit',mach.toFixed(2)],['Tunnit yhteensä',(men+mach).toFixed(2)],['Euromääräinen arvo',rows.reduce((s,r)=>s+hours(r)*rate(r),0).toFixed(2)],[],['TYÖMAITTAIN'],['Työmaa','Miestyö h','Konetyö h','Yhteensä h','Arvo €']];let groups={};rows.forEach(r=>{let g=groups[r.site]||(groups[r.site]={men:0,machine:0,value:0});g[r.kind==='Miestyö'?'men':'machine']+=hours(r);g.value+=hours(r)*rate(r)});Object.entries(groups).forEach(([site,g])=>data.push([site,g.men.toFixed(2),g.machine.toFixed(2),(g.men+g.machine).toFixed(2),g.value.toFixed(2)]));data.push([],['ERITTELY'],['Päivämäärä','Työmaa','Työn tyyppi','Aloitus','Lopetus','Tauko min','Tunnit','Tuntihinta €/h','Yhteensä €'],...rows.map(r=>[r.date,r.site,r.kind,r.start,r.end,r.break,hours(r).toFixed(2),rate(r).toFixed(2),(hours(r)*rate(r)).toFixed(2)]));let csv='\ufeff'+data.map(row=>row.map(csvCell).join(';')).join('\r\n');return new Blob([csv],{type:'text/csv;charset=utf-8'})}
+$('export').onclick=()=>download(makeReportFile(),'tyotunnit-raportti.csv');
+$('shareReport').onclick=async()=>{let blob=makeReportFile(),file=new File([blob],'tyotunnit-raportti.csv',{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Työtuntiraportti',text:'Työtuntiraportti kirjanpitoon'});return}catch(e){if(e.name==='AbortError')return}}download(blob,'tyotunnit-raportti.csv');alert('Raportti ladattiin. Voit liittää CSV-tiedoston sähköpostiin tai kirjanpitojärjestelmään.')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('backup').onclick=()=>download(new Blob([JSON.stringify({records,settings},null,2)],{type:'application/json'}),'tyotunnit-varmuuskopio.json');
+$('restore').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.records))throw Error();if(confirm('Korvataanko nykyiset kirjaukset varmuuskopion tiedoilla?')){records=obj.records;settings=obj.settings||settings;save();localStorage.setItem('workSettings',JSON.stringify(settings));$('rateMen').value=settings.men||'';$('rateMachine').value=settings.machine||'';render();alert('Varmuuskopio palautettu.')}}catch(err){alert('Tiedostoa ei voitu lukea.')}};render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

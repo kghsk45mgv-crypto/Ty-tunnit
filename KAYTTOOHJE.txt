@@ -1,0 +1,18 @@
+TYÖTUNNIT – iPhone-sovellus
+
+Sisältö:
+- index.html: sovellus
+- manifest.json ja sw.js: asennettava verkkosovellus (PWA)
+
+Käyttöönotto:
+1. Julkaise kansion sisältö HTTPS-verkkopalvelimelle (esim. oma webhotelli tai muu staattinen hosting).
+2. Avaa julkaistu osoite iPhonen Safarissa.
+3. Valitse Jaa -> Lisää Koti-valikkoon.
+
+Kirjaukset tallentuvat kyseisen laitteen selaimen paikalliseen tallennustilaan.
+Ota varmuuskopio Asetukset-välilehdeltä säännöllisesti.
+Excel-vienti tuottaa suomenkieliselle Excelille sopivan puolipiste-erotellun CSV-tiedoston.
+Aseta miestyön ja konetyön tuntihinnat Asetukset-välilehdeltä.
+
+Kuukausiraportti: valitse kuukausi Yhteenveto-välilehdeltä ja paina Valitse kuukausi. Raportti sisältää yhteenvedon, työmaakohtaiset summat ja yksittäiset kirjaukset. Jaa raportti kirjanpitoon avaa iPhonen jakovalikon, jos selain tukee tiedostojen jakamista; muuten tiedosto ladataan CSV-muodossa.
+Samaan päivään voi lisätä useita kirjauksia eri työmaille: tallenna ensimmäinen työmaa ja tee sen jälkeen uusi kirjaus toiselle työmaalle.
